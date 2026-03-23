@@ -1,0 +1,15 @@
+{
+  "_comment": "Copy this file to config.json and fill in your values. config.json is gitignored.",
+  "version": 1,
+  "template": "notebook",
+  "note_type": "Anki Claude",
+  "language_decks": {
+    "_comment": "Map lowercase language names to your Anki deck names",
+    "german":  "German",
+    "english": "Default",
+    "spanish": "Spanish",
+    "french":  "French"
+  },
+  "fallback_deck": "Default",
+  "tags": ["claude-added"]
+}
