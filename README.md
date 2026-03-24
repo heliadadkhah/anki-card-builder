@@ -1,178 +1,182 @@
-# Anki Claude
+# Anki Card Builder
 
-A [Claude Code](https://claude.ai/claude-code) skill that adds vocabulary flashcards to [Anki](https://apps.ankiweb.net) from your terminal. Type a word, phrase, or comparison — Claude generates the definition, grammar table, and example sentences, then pushes the card directly into Anki.
+A Claude Code skill for building and syncing Anki cards through AnkiConnect.
 
----
+It turns rough study prompts into structured Anki notes from the terminal. You describe what you want to study, Claude generates the card content, and the note lands in the right Anki deck with your chosen card style.
 
-## Templates
+## Why This Exists
 
-| Notebook | Dark Botanical | Swiss Modern |
-|---|---|---|
-| Cream background, Bodoni Moda serif, colored tab accents | Dark background, Cormorant Garamond, warm gold accents | White background, Archivo Black, bold red accent bar |
+Most Anki tooling assumes you already have clean source material or a fixed import format. This project is for the messier reality: half-formed prompts, comparisons, questions, short lists, concepts, and definitions that you want turned into cards quickly.
 
----
+It is designed to stay general-purpose:
 
-## Prerequisites
+- language learning
+- technical concepts
+- formulas and definitions
+- history facts
+- interview prep
+- short Q&A prompts
 
-- **Anki** installed ([ankiweb.net](https://apps.ankiweb.net))
-- **AnkiConnect** add-on — open Anki, go to `Tools → Add-ons → Get Add-ons`, enter code `2055492159`, restart Anki
-- **Claude Code** ([claude.ai/claude-code](https://claude.ai/claude-code))
-- **Python 3** (pre-installed on macOS/Linux)
+## What It Builds
 
----
+The default note type uses a simple shared structure:
 
-## Installation
+- `Prompt`
+- `Answer`
+- `Breakdown`
+- `Example1`
+- `Example2`
+- `Example3`
 
-Clone the repo directly into your Claude Code skills directory:
+That shape is broad enough for many subjects while still giving Claude a useful scaffold.
+
+## Features
+
+- subject-to-deck routing based on your setup
+- concise generated answers and supporting breakdowns
+- up to three examples or supporting cases per note
+- custom card styling through generated previews and templates
+- project-local mode and global Claude skill mode
+
+## Requirements
+
+- [Anki](https://apps.ankiweb.net)
+- AnkiConnect add-on
+  Install from `Tools -> Add-ons -> Get Add-ons` using code `2055492159`, then restart Anki
+- [Claude Code](https://claude.ai/claude-code)
+- Python 3
+
+## Install
+
+### Project Mode
+
+Use this if you want the repo as a standalone project:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/anki-claude ~/.claude/skills/anki
+git clone https://github.com/YOUR_USERNAME/anki-card-builder
+cd anki-card-builder
+claude
 ```
 
-That's it. The skill is immediately available in any Claude Code session.
+Claude Code will load [CLAUDE.md](./CLAUDE.md). Run `/setup` to configure the workflow.
 
----
+### Global Skill Mode
 
-## First use — setup wizard
+Use this if you want the skill available from any Claude Code session:
 
-On your first `/anki` invocation (or any time you run `/anki setup`), Claude will walk you through a one-time setup:
-
-1. **Language → deck mapping** — tell Claude which languages you study and which Anki deck each maps to
-2. **Template selection** — three previews open in your browser; pick the one you like
-3. **Preferences** — definition language, number of examples per card
-
-Your config is saved to `~/.claude/skills/anki/config.json` (gitignored).
-
----
-
-## Usage
-
-Just type `/anki` followed by whatever you want to add:
-
-```
-/anki ephemeral
-/anki erlernen, aufschnappen, einhalten
-/anki erlernen vs lernen
-/anki Man lernt nie aus.
-/anki when to use Konjunktiv II?
-/anki serendipity: the luck of finding good things unexpectedly
+```bash
+git clone https://github.com/YOUR_USERNAME/anki-card-builder ~/.claude/skills/anki
 ```
 
-**What Claude does for each item:**
-- Detects the language → picks the right deck from your config
-- Writes a definition (in the word's own language, or English — your choice)
-- Generates a grammar table (verb conjugations, noun gender, tenses, etc.)
-- Writes N example sentences with the target word bolded
-- Pushes everything to Anki in one batch
+Then use `/anki ...` anywhere.
 
-**Supported input formats:**
+## Setup
 
-| Format | Result |
-|---|---|
-| `word` | Single card, definition generated |
-| `word: definition` | Single card, uses your definition |
-| `word — translation` | Single card, uses your translation |
-| `X vs Y` | One card comparing two words/concepts |
-| `A sentence.` | Phrase card with meaning + usage notes |
-| `A grammar question?` | Concept card with structured explanation |
-| `word1, word2, word3` | Multiple cards in one command |
+Run `/setup` in project mode or `/anki setup` in global skill mode.
 
----
+Setup asks for:
 
-## Config reference (`config.json`)
+- what subjects you study
+- which Anki deck each subject should use
+- a fallback deck
+- explanation language preference
+- number of examples per card
+- preferred visual card style
+
+The generated config is saved to `config.json`, which stays untracked.
+
+## Example Inputs
+
+Language:
+
+```text
+ephemeral
+erlernen vs lernen
+Man lernt nie aus.
+```
+
+General study:
+
+```text
+CAP theorem
+What is the difference between TCP and UDP?
+photosynthesis: how plants convert light into energy
+When did the Thirty Years' War start?
+```
+
+## How It Works
+
+1. Claude interprets each prompt as one study card.
+2. The subject is inferred and routed to the configured deck.
+3. Claude generates `Answer`, `Breakdown`, and examples.
+4. The note is sent to Anki through AnkiConnect.
+5. If needed, the note type is created or updated automatically.
+
+## Config
+
+Example `config.json`:
 
 ```json
 {
-  "version": 1,
-  "template": "notebook",
+  "version": 2,
+  "preset_name": "Notebook",
   "note_type": "Anki Claude",
   "examples_count": 3,
-  "definition_language": "target",
-  "language_decks": {
-    "german":  "deu",
-    "english": "Default",
-    "spanish": "Spanish"
+  "explanation_language": "match",
+  "subject_decks": {
+    "german": "German",
+    "chemistry": "Science::Chemistry",
+    "python": "Programming::Python"
   },
   "fallback_deck": "Default",
   "tags": ["claude-added"]
 }
 ```
 
-| Field | Description |
-|---|---|
-| `template` | Visual template: `notebook`, `dark-botanical`, or `swiss-modern` |
-| `note_type` | Name of the Anki note type (default: `Anki Claude`) |
-| `examples_count` | Number of example sentences per card (2–4) |
-| `definition_language` | `"target"` = write definition in the word's language; `"english"` = always English |
-| `language_decks` | Map of lowercase language name → Anki deck name |
-| `fallback_deck` | Deck to use when no language matches |
-| `tags` | Tags applied to every card |
+Fields:
 
-To reconfigure: `/anki setup`
+- `preset_name`: selected visual direction
+- `note_type`: Anki note type name
+- `examples_count`: how many examples to generate
+- `explanation_language`: `"match"` or `"english"`
+- `subject_decks`: lowercase subject to deck mapping
+- `fallback_deck`: default deck when no subject matches
+- `tags`: tags applied to created notes
 
----
+See [config.example.json](./config.example.json) for a starter file.
 
-## Adding custom templates
+## Design System
 
-1. Copy any existing file in `templates/` as a starting point
-2. Edit the `css`, `front`, and `back` fields
-3. Run `python3 scripts/preview.py your-template-name` to preview it
-4. Update `config.json` to use your new template
-5. Run `/anki setup` to push the new template to Anki
+Visual design lives in:
 
-Template JSON structure:
+- [CARD_PRESETS.md](./docs/design/CARD_PRESETS.md)
+- [card-template.md](./docs/design/card-template.md)
 
-```json
-{
-  "template_id":   "my-template",
-  "display_name":  "My Template",
-  "description":   "One line description shown during setup",
-  "fields":        ["Word", "Definition", "Grammar", "Example1", "Example2", "Example3"],
-  "css":           "/* full stylesheet */",
-  "front":         "<!-- front card HTML using {{Word}} -->",
-  "back":          "<!-- back card HTML using all {{Field}} vars -->"
-}
-```
+During setup, Claude generates previews and writes the chosen result to `templates/custom.json`.
 
----
+Contributors can also add reusable template JSON files under `templates/`.
 
-## Scripts reference
+## Scripts
 
-All scripts live in `scripts/` and can be run directly:
+- `python3 scripts/check_anki.py` checks whether AnkiConnect is reachable
+- `python3 scripts/get_decks.py` lists deck names
+- `python3 scripts/get_models.py` lists note type names
+- `python3 scripts/create_model.py --template custom` creates or updates the note type
+- `python3 scripts/add_notes.py` sends notes from JSON on stdin
+- `python3 scripts/preview.py <file.html> ...` opens generated previews
 
-| Script | What it does |
-|---|---|
-| `check_anki.py` | Verify AnkiConnect is running |
-| `get_decks.py` | List all Anki deck names |
-| `get_models.py` | List all Anki note type names |
-| `create_model.py --template <name>` | Create or update the note type |
-| `add_notes.py` | Add notes from JSON on stdin |
-| `preview.py [template]` | Open template preview(s) in browser |
+## Manual Smoke Test
 
----
-
-## Troubleshooting
-
-**"AnkiConnect not found"**
-Make sure Anki is open. AnkiConnect must be installed (code `2055492159`) and Anki must be running before using the skill.
-
-**Cards end up in the wrong deck**
-Check your `language_decks` mapping in `config.json`. Deck names are case-sensitive. Run `/anki setup` to reconfigure.
-
-**"Note type not found" after reinstall**
-Run `/anki setup` to recreate the note type in Anki with your chosen template.
-
-**Duplicate cards**
-The skill checks for duplicates within the target deck and skips them silently, reporting the count in the summary.
-
----
+1. Open Anki.
+2. Confirm AnkiConnect is installed and active.
+3. Run `/setup` or `/anki setup`.
+4. Create one language card and one non-language card.
+5. Confirm both appear in the expected decks and render correctly.
 
 ## Contributing
 
-Pull requests welcome. To add a new template, see *Adding custom templates* above — the bar is just a JSON file and a preview that looks good.
-
----
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
-MIT
+MIT. See [LICENSE](./LICENSE).

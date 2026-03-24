@@ -1,4 +1,7 @@
 config.json
+templates/custom.json
+.claude-design/
+.claude/
 __pycache__/
 *.pyc
 .DS_Store

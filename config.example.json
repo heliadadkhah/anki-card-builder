@@ -1,14 +1,16 @@
 {
   "_comment": "Copy this file to config.json and fill in your values. config.json is gitignored.",
-  "version": 1,
-  "template": "notebook",
+  "version": 2,
+  "preset_name": "Notebook",
   "note_type": "Anki Claude",
-  "language_decks": {
-    "_comment": "Map lowercase language names to your Anki deck names",
-    "german":  "German",
-    "english": "Default",
-    "spanish": "Spanish",
-    "french":  "French"
+  "examples_count": 3,
+  "explanation_language": "match",
+  "subject_decks": {
+    "_comment": "Map lowercase subjects to your Anki deck names",
+    "german": "German",
+    "chemistry": "Science::Chemistry",
+    "python": "Programming::Python",
+    "history": "History"
   },
   "fallback_deck": "Default",
   "tags": ["claude-added"]

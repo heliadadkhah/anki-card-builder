@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Add vocabulary notes to Anki via AnkiConnect.
+Add study notes to Anki via AnkiConnect.
 
 Reads a JSON array of note objects from stdin:
   [
     {
       "deckName":   "German",
-      "word":       "einhalten",
-      "definition": "...",
-      "grammar":    "...",
+      "prompt":     "einhalten",
+      "answer":     "...",
+      "breakdown":  "...",
       "example1":   "...",
       "example2":   "...",
       "example3":   "...",
@@ -21,9 +21,9 @@ Reads a JSON array of note objects from stdin:
 Prints a JSON result to stdout:
   {
     "results": [
-      {"word": "einhalten", "status": "added",     "noteId": 1234567890},
-      {"word": "aufhoeren", "status": "duplicate"},
-      {"word": "lernen",    "status": "error",      "error": "..."}
+      {"prompt": "einhalten", "status": "added",     "noteId": 1234567890},
+      {"prompt": "aufhoeren", "status": "duplicate"},
+      {"prompt": "lernen",    "status": "error",      "error": "..."}
     ],
     "summary": {"added": 1, "duplicates": 1, "errors": 0}
   }
@@ -39,13 +39,16 @@ def post(payload):
     return json.loads(urllib.request.urlopen(req, timeout=10).read())
 
 def note_to_anki(note):
+    prompt = note.get("prompt", note.get("word", ""))
+    answer = note.get("answer", note.get("definition", ""))
+    breakdown = note.get("breakdown", note.get("grammar", ""))
     return {
         "deckName":  note["deckName"],
         "modelName": note.get("noteType", "Anki Claude"),
         "fields": {
-            "Word":       note["word"],
-            "Definition": note.get("definition", ""),
-            "Grammar":    note.get("grammar", ""),
+            "Prompt":     prompt,
+            "Answer":     answer,
+            "Breakdown":  breakdown,
             "Example1":   note.get("example1", ""),
             "Example2":   note.get("example2", ""),
             "Example3":   note.get("example3", ""),
@@ -88,10 +91,11 @@ def add_batch(notes):
             out = []
             for i, note in enumerate(notes):
                 nid = result_ids[i] if i < len(result_ids) else None
+                prompt = note.get("prompt", note.get("word", ""))
                 if nid is None:
-                    out.append({"word": note["word"], "status": "duplicate"})
+                    out.append({"prompt": prompt, "status": "duplicate"})
                 else:
-                    out.append({"word": note["word"], "status": "added", "noteId": nid})
+                    out.append({"prompt": prompt, "status": "added", "noteId": nid})
             return out
     except Exception:
         pass
@@ -100,7 +104,7 @@ def add_batch(notes):
     out = []
     for note in notes:
         status, nid, err = add_single(note)
-        entry = {"word": note["word"], "status": status}
+        entry = {"prompt": note.get("prompt", note.get("word", "")), "status": status}
         if nid:  entry["noteId"] = nid
         if err:  entry["error"]  = err
         out.append(entry)
